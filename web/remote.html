@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Remote · Dashboard</title>
+    <link rel="stylesheet" href="/control.css" />
+    <script src="/control.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <b class="mark" aria-hidden="true">▦</b> Dashboard
+      </div>
+      <nav id="host" hidden>
+        <button id="phones">Phone access</button
+        ><button id="connection">Connection</button>
+      </nav>
+    </header>
+    <main>
+      <section class="panel signup" id="guest" hidden>
+        <h1 id="guest-title">Pair this phone</h1>
+        <p id="guest-help">
+          On your computer, open Phone access to get a one-time code.
+        </p>
+        <form id="join">
+          <label
+            >Pairing code<input
+              name="code"
+              required
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6" /></label
+          ><button class="primary">Pair phone</button>
+          <p class="feedback" role="status"></p>
+        </form>
+      </section>
+      <div id="board">
+        <div class="heading">
+          <div>
+            <h1>TV remote</h1>
+          </div>
+          <span id="badge" class="badge">Connecting…</span>
+        </div>
+        <p id="notice" hidden></p>
+        <div class="grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Navigation</h2>
+              <span class="bars" aria-hidden="true">▂ ▅ ▇</span>
+            </div>
+            <div class="controls">
+              <div class="pad" role="group" aria-label="Directional pad">
+                <button class="up" data-key="up" aria-label="Up">⌃</button
+                ><button class="left" data-key="left" aria-label="Left">
+                  ‹</button
+                ><button class="ok" data-key="ok">OK</button
+                ><button class="right" data-key="right" aria-label="Right">
+                  ›</button
+                ><button class="down" data-key="down" aria-label="Down">
+                  ⌄
+                </button>
+              </div>
+              <div class="bank">
+                <button data-key="back">↶ <span>Back</span></button
+                ><button data-key="home">⌂ <span>Home</span></button
+                ><button data-key="playPause">
+                  ▷Ⅱ <span>Play / pause</span></button
+                ><button data-key="mute">× <span>Mute</span></button>
+                <div class="volume">
+                  <button data-key="volumeDown" aria-label="Volume down">
+                    −</button
+                  >Volume<button data-key="volumeUp" aria-label="Volume up">
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="panel track">
+            <div class="panel-head">
+              <h2>Trackpad</h2>
+              <div class="modes" role="group" aria-label="Trackpad mode">
+                <button id="swipe" aria-pressed="true">Swipe</button
+                ><button id="mouse" aria-pressed="false" hidden>Mouse</button>
+              </div>
+            </div>
+            <div
+              id="surface"
+              aria-label="Trackpad surface"
+              aria-describedby="hint"
+            >
+              <span aria-hidden="true">·</span>
+            </div>
+            <p id="hint">Swipe to move focus. Tap to select.</p>
+          </section>
+        </div>
+        <section class="panel dock">
+          <div class="panel-head">
+            <h2>App dock</h2>
+            <span>Launch on TV</span>
+          </div>
+          <div id="apps"></div>
+        </section>
+        <footer>
+          <span class="shortcuts"
+            ><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Navigate &nbsp;
+            <kbd>Enter</kbd> Select &nbsp; <kbd>Esc</kbd> Back</span
+          ><a href="/" id="appearance" hidden>Back to Dashboard</a>
+        </footer>
+      </div>
+      <p id="toast" role="status" hidden></p>
+    </main>
+    <dialog id="tvDialog" aria-labelledby="tvTitle">
+      <div class="panel-head">
+        <h2 id="tvTitle">Connect your TV</h2>
+        <button type="button" data-close aria-label="Close">×</button>
+      </div>
+      <p>
+        Connect your computer and TV to the same Wi-Fi. On the TV, enable ADB or
+        wireless debugging in Developer options.
+      </p>
+      <form id="connect">
+        <div class="fields">
+          <label
+            >TV IP address<input
+              id="tvHost"
+              name="host"
+              required
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="From TV network settings" /></label
+          ><label
+            >Port<input
+              id="tvPort"
+              name="port"
+              type="number"
+              min="1"
+              max="65535"
+              value="5555"
+              required
+          /></label>
+        </div>
+        <button class="primary">Connect to TV</button>
+        <p class="feedback" role="status"></p>
+      </form>
+      <details>
+        <summary>TV shows a wireless pairing code?</summary>
+        <p>
+          Choose Pair device with pairing code on the TV. Enter the TV IP above
+          and the pairing details below. After pairing, use the connection port
+          from the main wireless debugging screen to connect.
+        </p>
+        <form id="adbPair">
+          <div class="fields">
+            <label
+              >Pairing port<input
+                name="port"
+                type="number"
+                min="1"
+                max="65535"
+                required /></label
+            ><label
+              >Pairing code<input
+                name="code"
+                inputmode="numeric"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                required
+            /></label>
+          </div>
+          <button>Pair TV</button>
+          <p class="feedback" role="status"></p>
+        </form>
+      </details>
+    </dialog>
+    <dialog id="phoneDialog" aria-labelledby="phoneTitle">
+      <div class="panel-head">
+        <h2 id="phoneTitle">Phone access</h2>
+        <button type="button" data-close aria-label="Close">×</button>
+      </div>
+      <p>
+        Join the same Wi-Fi on your phone. Keep the Dashboard running on the
+        computer.
+      </p>
+      <div id="linkInfo" hidden>
+        <label>Open on your phone</label>
+        <p id="url"></p>
+        <label>One-time code</label>
+        <p id="code"></p>
+        <p id="expiry"></p>
+      </div>
+      <button id="enable" class="primary">Enable phone access</button>
+      <button id="disable" hidden>Turn off access</button>
+      <p class="feedback" id="phoneStatus" role="status"></p>
+    </dialog>
+  </body>
+</html>

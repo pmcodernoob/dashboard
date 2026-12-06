@@ -1,0 +1,152 @@
+.appearance-page {
+  max-width: 1080px;
+}
+.appearance-page h1 {
+  margin-bottom: 28px;
+}
+.card {
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  background: var(--surface);
+  margin: 14px 0;
+}
+.card p {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 6px 0 12px;
+}
+.card p:empty,
+#appearance-connection:empty {
+  display: none;
+}
+.bar,
+.buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.bar {
+  justify-content: space-between;
+}
+.upload {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  font-weight: 650;
+  font-size: 13px;
+  background: var(--accent);
+  color: #1f2919;
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+.card .accent {
+  color: #1f2919;
+  background: var(--accent);
+}
+.upload:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+.upload:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.card input:not([type="file"]),
+.card select {
+  width: 100%;
+  border: 1px solid var(--edge);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 8px;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(185px, 100%), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.gallery article {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  align-content: start;
+}
+.gallery article span,
+#component {
+  overflow-wrap: anywhere;
+}
+.gallery img,
+#selection img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  background: var(--bg);
+  border-radius: 9px;
+}
+.gallery article button {
+  justify-self: start;
+}
+#selection {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0;
+}
+#selection input {
+  margin: 5px 0 12px;
+}
+#selection button {
+  margin: 0 5px 4px 0;
+}
+details {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+}
+summary {
+  cursor: pointer;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 13px;
+  margin: 14px 0 18px;
+}
+.fields label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 14px;
+}
+#saver-choice {
+  align-items: end;
+}
+.card [role="status"],
+#appearance-connection {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+#appearance-connection {
+  margin-bottom: 14px;
+}
+.card .change-notice {
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  #selection {
+    grid-template-columns: 1fr;
+  }
+}
