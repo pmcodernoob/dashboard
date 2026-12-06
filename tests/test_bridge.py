@@ -99,7 +99,8 @@ class HTTPTests(unittest.TestCase):
         tv.host, tv.port, tv.pointer_available = "192.168.3.2", 5555, False
         tv.status.return_value = {"host": tv.host, "port": 5555, "connected": True, "detail": "Connected"}
         self.board = Board(tv)
-        self.server = Server(("127.0.0.1", 0), self.board, "mac")
+        with patch("socket.getfqdn", side_effect=AssertionError("Binding Dashboard must not require DNS")):
+            self.server = Server(("127.0.0.1", 0), self.board, "mac")
         self.board.local_port = self.server.server_port
         self.thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": .01})
         self.thread.start()

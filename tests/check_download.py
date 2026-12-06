@@ -42,7 +42,8 @@ def test_download(archive):
                                        env=environ, stdout=log, stderr=subprocess.STDOUT,
                                        start_new_session=os.name != "nt")
             try:
-                for _ in range(150):
+                deadline = time.monotonic() + 60
+                while time.monotonic() < deadline:
                     output = (sandbox / "start.log").read_text(errors="replace")
                     link = re.search(r"http://127\.0\.0\.1:\d+/bootstrap/[A-Za-z0-9_-]+", output)
                     if link:
@@ -51,7 +52,16 @@ def test_download(archive):
                         raise RuntimeError("Launcher exited before opening Dashboard: " + output)
                     time.sleep(0.1)
                 else:
-                    raise RuntimeError("Launcher did not open Dashboard: " + output)
+                    if system == "Darwin":
+                        trace = sandbox / "startup-stack.txt"
+                        try:
+                            subprocess.run(["/usr/bin/sample", str(process.pid), "1", "10", "-file", str(trace)],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+                            sample = trace.read_text(errors="replace").partition("Call graph:")[2]
+                            output += "\nStartup stack:\n" + "\n".join(sample.splitlines()[:25])
+                        except (OSError, subprocess.TimeoutExpired):
+                            pass
+                    raise RuntimeError("Launcher did not print a sign-in URL within 60 seconds: " + output)
                 client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
                 with client.open(link[0], timeout=5) as page:
                     assert "<title>Home layout · Dashboard</title>" in page.read().decode("utf-8")

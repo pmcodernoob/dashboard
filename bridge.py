@@ -17,6 +17,7 @@ import webbrowser
 from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from urllib.parse import urlsplit
 
 from paths import app_data_dir, find_adb
@@ -316,6 +317,12 @@ class Server(ThreadingHTTPServer):
         self.authority = "{}:{}".format(*self.server_address)
         self.url = "http://" + self.authority
         self.cookie_name = "tvboard_" + str(self.server_port)
+
+    def server_bind(self):
+        # All endpoints and Host checks use the bound numeric IP. HTTPServer's
+        # reverse DNS lookup can stall startup on a LAN with a slow resolver.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def get_request(self):
         conn, addr = super().get_request()
