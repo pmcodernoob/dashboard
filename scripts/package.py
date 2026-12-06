@@ -16,10 +16,12 @@ RUNTIME = (
     "web/appearance.html", "web/appearance.css", "web/appearance.js",
     "fast_input/RemoteInput.java", "fast_input/remote-input.jar", "fast_input/build.sh",
     "scripts/install-platform-tools.sh", "scripts/package.py",
+    "tests/browser_smoke.py", "tests/browser_cases.js",
 )
 EXECUTABLES = {
     "Open Dashboard.command", "Open Dashboard.sh", "fast_input/build.sh",
     "scripts/install-platform-tools.sh", "scripts/package.py",
+    "tests/browser_smoke.py", "tests/browser_cases.js",
 }
 
 

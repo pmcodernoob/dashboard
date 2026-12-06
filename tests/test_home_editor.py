@@ -21,7 +21,14 @@ file = pathlib.Path(os.environ["FIXTURE_CONFIG"])
 action = sys.argv[1]
 if action == "read":
     if not file.exists():
-        print("java.io.FileNotFoundException: config.json: open failed: ENOENT", file=sys.stderr)
+        # Android TV 11 reports the authority without including the config path.
+        authority = sys.argv[sys.argv.index("--uri") + 1].split("/")[2]
+        error = os.environ.get("DASH_TEST_PROVIDER_ERROR")
+        if error:
+            print(error, file=sys.stderr)
+        else:
+            print("Error while accessing provider:" + authority, file=sys.stderr)
+            print("java.io.FileNotFoundException: open failed: ENOENT (No such file or directory)", file=sys.stderr)
         sys.exit(1)
     sys.stdout.buffer.write(file.read_bytes())
 elif action == "write":
@@ -144,6 +151,18 @@ class HomeEditorTests(unittest.TestCase):
         self.call("undo", revision=saved["revision"])
         self.assertFalse(self.adb.config.exists())
         self.assertFalse(any(self.adb.folder.glob("dashboard-*")))
+
+    def test_absent_requires_the_matching_authority_or_named_config(self):
+        named_file = "java.io.FileNotFoundException: /files/config.json: open failed: ENOENT"
+        with patch.dict(os.environ, DASH_TEST_PROVIDER_ERROR=named_file):
+            self.assertTrue(self.call()["supported"])
+        for error in ("Error while accessing provider:wrong.authority\n"
+                      "java.io.FileNotFoundException: open failed: ENOENT (No such file or directory)",
+                      "Error while accessing provider:com.gathin.tvhome.theme\n"
+                      "java.io.FileNotFoundException: open failed: EACCES (Permission denied)",
+                      "java.lang.IllegalStateException: Could not find provider:com.gathin.tvhome.theme"):
+            with self.subTest(error=error), patch.dict(os.environ, DASH_TEST_PROVIDER_ERROR=error):
+                self.assertFalse(self.call()["supported"])
 
     def test_rejects_stale_revisions_and_target_switch(self):
         read = self.call()

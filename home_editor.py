@@ -157,10 +157,16 @@ class Overlay:
         else:
             read = """
   content read --user "$user" --uri "$uri" 2>"$tmp/error" | head -c 65537 >"$tmp/current"
-  if grep -Eiq 'ENOENT|No such file or directory' "$tmp/error" && grep -Eiq 'config.json' "$tmp/error"; then echo absent; return; fi
+  # Some Android releases omit the file path from their provider exception.
+  if [ ! -s "$tmp/current" ] &&
+     grep -Eq 'FileNotFoundException:.*(ENOENT|No such file or directory)' "$tmp/error" &&
+     { grep -Fq 'config.json' "$tmp/error" || grep -Fxq "Error while accessing provider:$authority" "$tmp/error"; }; then
+    echo absent
+    return
+  fi
   if [ -s "$tmp/error" ]; then echo unavailable; return; fi
 """
-        return f"uri={self.uri}\nfolder={self.folder}\nuser={self.user}\n" + """
+        return f"uri={self.uri}\nauthority={self.pkg}.theme\nfolder={self.folder}\nuser={self.user}\n" + """
 tmp=$(mktemp -d /data/local/tmp/dashboard-home.XXXXXXXX) || exit 1
 locked=''
 armed=''
