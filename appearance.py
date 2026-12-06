@@ -25,8 +25,10 @@ def _launcher(adb):
     return package
 
 
-def _open(adb, action, component=None, restart=False):
+def _open(adb, action, component=None, restart=False, user=None):
     args = ['shell', 'am', 'start', '-W']
+    if user is not None:
+        args += ['--user', user]
     if restart:
         args += ['-S', '-c', 'android.intent.category.HOME']
     args += ['-a', action]
@@ -42,8 +44,8 @@ def _open(adb, action, component=None, restart=False):
             ('status: ok' in output or 'warning: activity not started' in output))
 
 
-def _picker(adb, package):
-    return _open(adb, PACKAGE + '.action.LAUNCHER_SETTINGS', package + '/' + PACKAGE + '.MainActivity')
+def _picker(adb, package, user=None):
+    return _open(adb, PACKAGE + '.action.LAUNCHER_SETTINGS', package + '/' + PACKAGE + '.MainActivity', user=user)
 
 
 def _picture(encoded, limit=MAX_BYTES):
@@ -58,10 +60,19 @@ def _picture(encoded, limit=MAX_BYTES):
     return data
 
 
-def _save(adb, package, data, name):
+def _save(adb, package, user, data, name):
     digest = hashlib.sha256(data).hexdigest()
     uri = 'content://' + package + '.theme/wallpapers/' + name
-    check = 'content read --uri ' + uri + ' 2>/dev/null | toybox sha256sum'
+    sdk = adb('shell', 'getprop', 'ro.build.version.sdk')
+    if not sdk.isdigit():
+        raise ValueError('Could not identify the Android version.')
+    legacy = int(sdk) < 29
+    folder = '/storage/emulated/' + user + '/Android/data/' + package + '/files/wallpapers'
+    dest = folder + '/' + name
+    if legacy:
+        check = 'toybox sha256sum ' + dest + ' 2>/dev/null || true'
+    else:
+        check = 'content read --user ' + user + ' --uri ' + uri + ' 2>/dev/null | toybox sha256sum'
     if adb('shell', check).split()[:1] == [digest]:
         return
     stage = '/data/local/tmp/dashboard-' + secrets.token_hex(12) + '.jpg'
@@ -70,7 +81,15 @@ def _save(adb, package, data, name):
         src.write_bytes(data)
         try:
             adb('push', str(src), stage, timeout=45)
-            output = adb('shell', 'content write --uri ' + uri + ' < ' + stage, timeout=45)
+            if legacy:
+                # The pre-Android 10 content command cannot write. Publish via a temporary
+                # file in the writable launcher collection; a failed copy leaves the old slot intact.
+                temp = folder + '/.' + secrets.token_hex(12)
+                write = ('mkdir -p ' + folder + ' && cp ' + stage + ' ' + temp +
+                         ' && mv ' + temp + ' ' + dest + ' || { rm -f ' + temp + '; exit 1; }')
+            else:
+                write = 'content write --user ' + user + ' --uri ' + uri + ' < ' + stage
+            output = adb('shell', write, timeout=45)
             if ('error' in output.lower() or 'exception' in output.lower()
                     or adb('shell', check, timeout=45).split()[:1] != [digest]):
                 raise ValueError('The TV could not verify this wallpaper. Check that this launcher supports theme uploads.')
@@ -93,8 +112,7 @@ def _secure(adb, user, key):
     return value if value and value != 'null' else None
 
 
-def _gallery_dir(adb, package):
-    user = _user(adb)
+def _gallery_dir(adb, package, user):
     identifier = _secure(adb, user, 'android_id')
     if not identifier or not re.fullmatch('[a-fA-F0-9]{16}', identifier) or int(identifier, 16) == 0:
         raise ValueError('The TV did not provide a stable profile ID for its saved wallpaper gallery.')
@@ -238,7 +256,7 @@ def handle(action, payload, adb, target=None):
             return {'ok':True, 'message':'On your TV, select Wallpaper in launcher settings.'}
         raise ValueError('Open the launcher settings from Home, then select Wallpaper.')
     if action == 'gallery':
-        return {'ok':True, **_items(_gallery_dir(adb, _launcher(adb)), payload.get('page',0))}
+        return {'ok':True, **_items(_gallery_dir(adb, _launcher(adb), _user(adb)), payload.get('page',0))}
     if action == 'wallpaper':
         picture = _picture(payload.get('image'))
         thumb = _picture(payload.get('thumbnail'), THUMB_BYTES)
@@ -246,11 +264,12 @@ def handle(action, payload, adb, target=None):
         if not isinstance(label, str) or not label.strip() or len(label) > 100 or any(ord(c)<32 for c in label):
             raise ValueError('Give the picture a short name.')
         package = _launcher(adb)
-        directory = _gallery_dir(adb, package)
+        user = _user(adb)
+        directory = _gallery_dir(adb, package, user)
         item = hashlib.sha256(picture).hexdigest()
         filename = 'Dashboard-' + item[:12] + '.jpg'
         # Stage the local gallery only after the TV verifies the picture.
-        _save(adb, package, picture, filename)
+        _save(adb, package, user, picture, filename)
         _cache(directory, picture, thumb, label.strip())
         return {'ok':True,'filename':filename,'id':item,'message':'Added to this TV’s wallpaper collection.'}
     if action == 'reuse-wallpaper':
@@ -258,7 +277,8 @@ def handle(action, payload, adb, target=None):
         if not isinstance(item, str) or not re.fullmatch('[a-f0-9]{64}', item):
             raise ValueError('Choose an image from the gallery.')
         package = _launcher(adb)
-        directory = _gallery_dir(adb, package)
+        user = _user(adb)
+        directory = _gallery_dir(adb, package, user)
         src = directory / (item + '.jpg')
         if not src.is_file():
             raise ValueError('This picture is not in the current TV profile’s gallery.')
@@ -266,15 +286,15 @@ def handle(action, payload, adb, target=None):
         if len(picture) > MAX_BYTES or hashlib.sha256(picture).hexdigest() != item:
             raise ValueError('The saved picture is damaged. Import it again.')
         filename = _slot(directory)
-        _save(adb, package, picture, filename)
+        _save(adb, package, user, picture, filename)
         seen = directory / 'slot-initialized'
         if not seen.exists():
-            opened = _picker(adb, package)
+            opened = _picker(adb, package, user)
             if opened:
                 _atomic(seen, b'1')
             message = 'In launcher settings → Wallpaper, select ' + filename + ' once. Future selections reuse it.'
         else:
-            opened = _open(adb, 'android.intent.action.MAIN', package + '/' + PACKAGE + '.MainActivity', restart=True)
+            opened = _open(adb, 'android.intent.action.MAIN', package + '/' + PACKAGE + '.MainActivity', restart=True, user=user)
             message = 'Home reopened. If the picture is unchanged, choose ' + filename + ' in the TV wallpaper picker.'
         if not opened:
             message = 'Picture saved. Open the TV wallpaper picker and choose ' + filename + '.'

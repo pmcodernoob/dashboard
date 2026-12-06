@@ -21,6 +21,8 @@ class Device:
 
     def __call__(self, *args, **kwargs):
         self.calls.append(args)
+        if args == ('shell', 'getprop', 'ro.build.version.sdk'):
+            return '30'
         if args == ('shell', 'am', 'get-current-user'):
             return self.user
         if args[:4] == ('shell','cmd','package','query-services'):
@@ -44,11 +46,11 @@ class Device:
             return ''
         cmd = args[1] if args[0] == 'shell' else ''
         if cmd.startswith('content read'):
-            name = cmd.split()[3].rsplit('/',1)[1]
+            name = cmd.split()[cmd.split().index('--uri')+1].rsplit('/',1)[1]
             data = self.received.get(name, b'')
             return hashlib.sha256(data).hexdigest() + '  -'
         if cmd.startswith('content write'):
-            name = cmd.split()[3].rsplit('/',1)[1]
+            name = cmd.split()[cmd.split().index('--uri')+1].rsplit('/',1)[1]
             if not self.corrupt:
                 self.received[name] = self.stage[cmd.split()[-1]]
             return ''
@@ -126,6 +128,15 @@ class AppearanceTests(unittest.TestCase):
             self.add()
         self.assertFalse(self.device.stage)
         self.assertFalse(self.act('gallery')['items'])
+
+    def test_legacy_upload_writes_the_active_users_collection(self):
+        image=a._picture(picture(b'Legacy'))
+        digest=hashlib.sha256(image).hexdigest()
+        adb=Mock(side_effect=['28', '', '', '', digest + '  file', ''])
+        a._save(adb,'org.example.home','10',image,'Dashboard-test.jpg')
+        write=adb.call_args_list[3].args[1]
+        self.assertIn('/storage/emulated/10/Android/data/org.example.home/files/wallpapers',write)
+        self.assertIn('&& mv ',write)
 
     def test_profile_without_stable_id_does_not_mix_galleries(self):
         self.device.identifier = 'null'

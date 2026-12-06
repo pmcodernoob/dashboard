@@ -17,8 +17,8 @@ from home_editor import HomeEditor
 from launcher_target import find_launcher
 
 
-PACKAGE = "com.gathin.tvhome"
-CONFIG = f"content://{PACKAGE}.theme/config.json"
+STOCK = "com.gathin.tvhome"
+ALTERNATE = "org.example.dashboardtesthome"
 # A solid 8-by-8 JPEG in the Dashboard accent colour.
 PICTURE = (
     "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRof"
@@ -40,7 +40,8 @@ def command(serial, *args, data=None, timeout=30):
     return result.stdout
 
 
-def check(serial, apk):
+def check(serial, apk, package):
+    config_uri = f"content://{package}.theme/config.json"
     def adb(*args, timeout=30):
         return command(serial, *args, timeout=timeout).decode(errors="replace").strip()
 
@@ -50,20 +51,20 @@ def check(serial, apk):
         raise ValueError("The selected emulator is not the Dashboard test AVD.")
     if "feature:android.software.leanback" not in adb("shell", "pm", "list", "features").splitlines():
         raise ValueError("The emulator image must support Android TV.")
-    if "package:" + PACKAGE in adb("shell", "pm", "list", "packages", PACKAGE).splitlines():
+    if "package:" + package in adb("shell", "pm", "list", "packages", package).splitlines():
         raise ValueError("Start with a clean AVD so the test does not replace an existing launcher.")
 
-    print("Android TV API", adb("shell", "getprop", "ro.build.version.sdk"), flush=True)
+    print("Android TV API", adb("shell", "getprop", "ro.build.version.sdk"), "with", package, flush=True)
     print(adb("install", str(apk), timeout=90), flush=True)
     try:
-        adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
-        assert find_launcher(adb) == PACKAGE, "Could not detect stock Home"
+        adb("shell", "am", "start", "-W", "-n", package + "/" + STOCK + ".MainActivity")
+        assert find_launcher(adb) == package, "Could not detect stock Home"
 
         editor = HomeEditor()
         fresh = editor.handle({"action": "read"}, adb, serial)
         if not fresh.get("supported"):
             diagnostic = subprocess.run(
-                ["adb", "-s", serial, "shell", "content", "read", "--uri", CONFIG],
+                ["adb", "-s", serial, "shell", "content", "read", "--uri", config_uri],
                 capture_output=True, text=True, timeout=15
             )
             raise AssertionError(
@@ -79,10 +80,10 @@ def check(serial, apk):
 
         original = {"show_greeting": True, "dashboard_integration_sentinel": "preserve"}
         seed = json.dumps(original).encode()
-        command(serial, "shell", "content", "write", "--uri", CONFIG, data=seed)
+        command(serial, "shell", "content", "write", "--uri", config_uri, data=seed)
 
         def read_config():
-            return json.loads(adb("shell", "content", "read", "--uri", CONFIG))
+            return json.loads(adb("shell", "content", "read", "--uri", config_uri))
 
         assert read_config() == original, "Stock ThemeProvider did not store the baseline"
         home = editor.handle({"action": "read"}, adb, serial)
@@ -106,7 +107,7 @@ def check(serial, apk):
             assert item["id"] == expected
             gallery = appearance.handle("gallery", {}, adb)
             assert [photo["id"] for photo in gallery["items"]] == [expected], gallery
-            uri = f"content://{PACKAGE}.theme/wallpapers/{item['filename']}"
+            uri = f"content://{package}.theme/wallpapers/{item['filename']}"
             image = command(serial, "exec-out", "content", "read", "--uri", uri)
             assert hashlib.sha256(image).hexdigest() == expected, "TV wallpaper bytes differ"
             adb("shell", "content", "delete", "--uri", uri)
@@ -119,12 +120,15 @@ def check(serial, apk):
         assert state["user"] == int(profile) and state["enabled"] == {"0": False, "1": True}.get(raw)
         print("Native screensaver state matches the active TV profile.", flush=True)
     finally:
-        adb("uninstall", PACKAGE, timeout=30)
+        adb("uninstall", package, timeout=30)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--apk", required=True, type=Path)
+    parser.add_argument("--alternate-apk", type=Path, help="Same stock build with the test application ID.")
     args = parser.parse_args()
-    check(args.serial, args.apk)
+    check(args.serial, args.apk, STOCK)
+    if args.alternate_apk:
+        check(args.serial, args.alternate_apk, ALTERNATE)

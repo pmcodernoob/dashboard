@@ -1,35 +1,104 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#181a18">
-  <title>Wallpaper &amp; screensaver · Dashboard</title>
-  <link rel="stylesheet" href="/appearance.css">
-  <script src="/appearance.js" defer></script>
-</head>
-<body>
-  <header><a class="brand" href="/"><span aria-hidden="true">▦</span> Dashboard</a><a href="/remote.html">Remote ↗</a></header>
-  <main>
-    <nav aria-label="Studio"><a href="/">Home studio</a><a href="#wallpapers">Wallpapers</a><a href="#screensaver">Screensaver</a></nav>
-    <p id="connection" role="status"></p>
-    <section id="wallpapers" class="screen">
-      <h1>Wallpapers</h1>
-      <div class="card">
-        <div class="bar"><div><h2>My gallery</h2><p>Pictures saved for this TV profile.</p></div><label class="upload">Add picture<input id="image" type="file" accept="image/jpeg,image/png,image/webp" disabled></label></div>
-        <div id="selection" hidden><img id="preview" alt="Chosen wallpaper preview"><div><label for="name">Picture name</label><input id="name" maxlength="100"><button id="save-picture" class="accent" disabled>Add to collection</button><button id="cancel-picture">Cancel</button></div></div>
-        <div id="gallery" class="gallery" aria-live="polite"></div>
-        <button id="more" hidden>Load more</button>
-        <p id="wall-message" role="status"></p>
-        <details><summary>Choose a wallpaper on Home</summary><p>Select <b>Show on Home</b> under a picture. The first time, select the named Dashboard image in the TV wallpaper picker. Future selections reuse that slot and reopen Home.</p><button id="picker" disabled>Open TV wallpaper picker</button></details>
-      </div>
-      <div class="card"><h2>Wallpaper rotation</h2><div id="wall-theme" class="fields"></div><p id="wall-theme-message" role="status"></p><button id="save-wall" disabled>Save wallpaper settings</button></div>
-    </section>
-    <section id="screensaver" class="screen" hidden>
-      <h1>Screensaver</h1>
-      <div class="card"><h2>Android screensaver</h2><p id="component">Checking the TV…</p><div id="saver-choice" class="fields" hidden><label for="service">Installed screensaver<select id="service" disabled></select></label><button id="save-service" disabled>Save screensaver choice</button></div><div class="buttons"><button id="toggle-saver" disabled>Enable or disable</button><button id="native-saver" disabled>Open TV settings</button><button id="refresh-saver" disabled>Refresh</button></div><p id="saver-message" role="status"></p></div>
-      <div class="card"><h2>Idle clock on Home</h2><p>This timer runs while the CleanYourTV Home screen is in front. Android manages the system screensaver separately.</p><div id="clock-theme" class="fields"></div><p id="clock-theme-message" role="status"></p><button id="save-clock" disabled>Save clock settings</button></div>
-    </section>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#181a18" />
+    <title>Wallpaper &amp; screensaver · Dashboard</title>
+    <link rel="stylesheet" href="/appearance.css" />
+    <script src="/appearance.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"><span aria-hidden="true">▦</span> Dashboard</a
+      ><a href="/remote.html">Remote ↗</a>
+    </header>
+    <main>
+      <nav aria-label="Studio">
+        <a href="/">Home studio</a><a href="#wallpapers">Wallpapers</a
+        ><a href="#screensaver">Screensaver</a>
+      </nav>
+      <p id="connection" role="status"></p>
+      <section id="wallpapers" class="screen">
+        <h1>Wallpapers</h1>
+        <div class="card">
+          <div class="bar">
+            <div>
+              <h2>My gallery</h2>
+              <p>Pictures saved for this TV profile.</p>
+            </div>
+            <label class="upload"
+              >Add picture<input
+                id="image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled
+            /></label>
+          </div>
+          <div id="selection" hidden>
+            <img id="preview" alt="Chosen wallpaper preview" />
+            <div>
+              <label for="name">Picture name</label
+              ><input id="name" maxlength="100" /><button
+                id="save-picture"
+                class="accent"
+                disabled
+              >
+                Add to collection</button
+              ><button id="cancel-picture">Cancel</button>
+            </div>
+          </div>
+          <div id="gallery" class="gallery" aria-live="polite"></div>
+          <button id="more" hidden>Load more</button>
+          <p id="wall-message" role="status"></p>
+          <details>
+            <summary>Choose a wallpaper on Home</summary>
+            <p>
+              Select <b>Show on Home</b> under a picture. The first time, select
+              the named Dashboard image in the TV wallpaper picker. Future
+              selections reuse that slot and reopen Home.
+            </p>
+            <button id="picker" disabled>Open TV wallpaper picker</button>
+          </details>
+        </div>
+        <div class="card">
+          <h2>Wallpaper rotation</h2>
+          <div id="wall-theme" class="fields"></div>
+          <p id="wall-theme-message" role="status"></p>
+          <button id="save-wall" disabled>Save wallpaper settings</button>
+        </div>
+      </section>
+      <section id="screensaver" class="screen" hidden>
+        <h1>Screensaver</h1>
+        <div class="card">
+          <h2>Android screensaver</h2>
+          <p id="component">Checking the TV…</p>
+          <div id="saver-choice" class="fields" hidden>
+            <label for="service"
+              >Installed screensaver<select
+                id="service"
+                disabled
+              ></select></label
+            ><button id="save-service" disabled>Save screensaver choice</button>
+          </div>
+          <div class="buttons">
+            <button id="toggle-saver" disabled>Enable or disable</button
+            ><button id="native-saver" disabled>Open TV settings</button
+            ><button id="refresh-saver" disabled>Refresh</button>
+          </div>
+          <p id="saver-message" role="status"></p>
+        </div>
+        <div class="card">
+          <h2>Idle clock on Home</h2>
+          <p>
+            This timer runs while the CleanYourTV Home screen is in front.
+            Android manages the system screensaver separately.
+          </p>
+          <div id="clock-theme" class="fields"></div>
+          <p id="clock-theme-message" role="status"></p>
+          <button id="save-clock" disabled>Save clock settings</button>
+        </div>
+      </section>
+    </main>
+  </body>
 </html>

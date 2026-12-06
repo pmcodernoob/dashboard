@@ -38,7 +38,12 @@ jobs:
 
       - name: Build the upstream launcher from source
         working-directory: upstream/launcher
-        run: bash gradlew --no-daemon :app:assembleDebug
+        run: |
+          bash gradlew :app:assembleDebug
+          mkdir -p ../../build
+          cp app/build/outputs/apk/debug/app-debug.apk ../../build/emulator-stock.apk
+          bash gradlew -PlauncherApplicationId=org.example.dashboardtesthome :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../build/emulator-alternate.apk
 
       - name: Enable virtualization on the ephemeral runner
         run: |
@@ -59,4 +64,4 @@ jobs:
           cores: 2
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
-          script: python3 scripts/emulator_check.py --serial emulator-5554 --apk upstream/launcher/app/build/outputs/apk/debug/app-debug.apk
+          script: python3 scripts/emulator_check.py --serial emulator-5554 --apk build/emulator-stock.apk --alternate-apk build/emulator-alternate.apk
