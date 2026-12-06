@@ -440,7 +440,7 @@ class Handler(BaseHTTPRequestHandler):
             with board.lock:
                 authorize()
             sizes = self.headers.get_all("Content-Length") or []
-            limit = 11 * 1024 * 1024 if path == "/api/appearance" else 4096
+            limit = {"/api/appearance": 12 * 1024 * 1024, "/api/home": 128 * 1024}.get(path, 4096)
             if len(sizes) != 1 or not re.fullmatch("[0-9]{1,9}", sizes[0]) or not 0 < int(sizes[0]) <= limit:
                 raise Error("Request is too large or empty.", 413)
             raw = self.rfile.read(int(sizes[0]))

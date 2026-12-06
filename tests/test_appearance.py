@@ -176,9 +176,10 @@ class AppearanceTests(unittest.TestCase):
             self.act('saver-enabled',user=0,previous=True,enabled=False)
 
     def test_system_picker_falls_back_to_display(self):
-        adb=Mock(side_effect=[ValueError('Unsupported'), 'Status: ok'])
+        adb=Mock(side_effect=['10', ValueError('Unsupported'), 'Status: ok'])
         self.assertIn('Display settings',a.handle('screensaver',{},adb)['message'])
+        self.assertIn('10', adb.call_args.args)
 
     def test_no_native_picker_guides_to_tv(self):
         with self.assertRaisesRegex(ValueError,'Ambient mode'):
-            a.handle('screensaver',{},Mock(side_effect=RuntimeError('Unsupported')))
+            a.handle('screensaver',{},Mock(side_effect=['0', RuntimeError('Unsupported'), RuntimeError('Unsupported')]))

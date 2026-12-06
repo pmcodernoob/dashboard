@@ -5,21 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#181a18" />
     <title>Wallpaper &amp; screensaver · Dashboard</title>
+    <link rel="stylesheet" href="/dashboard.css" />
     <link rel="stylesheet" href="/appearance.css" />
     <script src="/appearance.js" defer></script>
   </head>
   <body>
-    <header>
-      <a class="brand" href="/"><span aria-hidden="true">▦</span> Dashboard</a
-      ><a href="/remote.html">Remote ↗</a>
-    </header>
-    <main>
-      <nav aria-label="Studio">
-        <a href="/">Home studio</a><a href="#wallpapers">Wallpapers</a
-        ><a href="#screensaver">Screensaver</a>
+    <a class="skip" href="#main">Skip to settings</a>
+    <aside class="sidebar">
+      <a href="/" class="brand"
+        ><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span
+        >Dashboard</a
+      >
+      <nav aria-label="Workspace">
+        <a href="/"
+          ><span class="nav-icon" aria-hidden="true">▦</span>Home layout</a
+        >
+        <a id="wallpapersNav" href="#wallpapers"
+          ><span class="nav-icon" aria-hidden="true">▧</span>Wallpapers</a
+        >
+        <a id="saverNav" href="#screensaver"
+          ><span class="nav-icon" aria-hidden="true">◴</span>Screensaver</a
+        >
+        <a id="remoteNav" href="/remote.html"
+          ><span class="nav-icon" aria-hidden="true">✥</span>Remote</a
+        >
       </nav>
-      <p id="connection" role="status"></p>
-      <section id="wallpapers" class="screen">
+      <a class="phone-access" href="/remote.html#phones"
+        ><span aria-hidden="true">▯</span> Phone access</a
+      >
+    </aside>
+    <main id="main">
+      <p id="appearance-connection" role="status"></p>
+      <section id="wallpapers" class="appearance-page">
         <h1>Wallpapers</h1>
         <div class="card">
           <div class="bar">
@@ -65,10 +82,14 @@
           <h2>Wallpaper rotation</h2>
           <div id="wall-theme" class="fields"></div>
           <p id="wall-theme-message" role="status"></p>
+          <p class="change-notice" id="wall-warning" hidden>
+            Saving opens Home and resets its on-TV layout, clock and wallpaper
+            choices to the theme defaults.
+          </p>
           <button id="save-wall" disabled>Save wallpaper settings</button>
         </div>
       </section>
-      <section id="screensaver" class="screen" hidden>
+      <section id="screensaver" class="appearance-page" hidden>
         <h1>Screensaver</h1>
         <div class="card">
           <h2>Android screensaver</h2>
@@ -96,6 +117,10 @@
           </p>
           <div id="clock-theme" class="fields"></div>
           <p id="clock-theme-message" role="status"></p>
+          <p class="change-notice" id="clock-warning" hidden>
+            Saving opens Home and resets its on-TV layout, clock and wallpaper
+            choices to the theme defaults.
+          </p>
           <button id="save-clock" disabled>Save clock settings</button>
         </div>
       </section>

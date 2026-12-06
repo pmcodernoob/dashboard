@@ -48,7 +48,11 @@ class SampleTV:
         self.role = options.get("role", "mac")
         self.connected = options.get("connected", True)
         self.supported = options.get("supported", True)
-        self.overrides = {}
+        self.overrides = {
+            "always_show_names": True, "date_below_clock": True, "dock_glass": True,
+            "dock_apps": [app["package"] for app in SAMPLE_APPS],
+            "app_labels": ["org.videolan.vlc=VLC"],
+        }
         self.revision = 1
         self.backup = None
         self.writes = []
@@ -131,7 +135,12 @@ class FixtureHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         route = urlsplit(self.path).path
         sample = self.server.sample_tv
-        if route == "/_fixture/checks":
+        if route == "/_fixture/preview":
+            sample.reset({})
+            self.send_response(303)
+            self.send_header("Location", "/?sample=home")
+            self.end_headers()
+        elif route == "/_fixture/checks":
             self.body(CHECK_PAGE, "text/html; charset=utf-8")
         elif route == "/_fixture/cases.js":
             self.body(CASES.read_bytes(), "application/javascript")
@@ -183,8 +192,8 @@ def run_browser(base, screenshot):
         print("Browser checks passed for Home editing, dashboard navigation, remote access and screen widths.")
         if screenshot:
             screenshot.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run(flags + ["--window-size=1440,1000", "--virtual-time-budget=2000",
-                                    "--screenshot=" + str(screenshot.resolve()), base + "/"],
+            subprocess.run(flags + ["--window-size=1440,850", "--virtual-time-budget=3000",
+                                    "--screenshot=" + str(screenshot.resolve()), base + "/_fixture/preview"],
                            capture_output=True, check=True, timeout=45)
             if not screenshot.is_file() or screenshot.stat().st_size < 1000:
                 raise RuntimeError("Chrome did not save the dashboard screenshot.")

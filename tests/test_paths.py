@@ -24,7 +24,7 @@ class HostPathTests(unittest.TestCase):
                     self.assertEqual(paths.app_data_dir(), home / ".local/share/cleanyourtv-dashboard")
 
     def test_adb_from_unpacked_tools_or_explicit_override(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"USERPROFILE": directory, "HOME": directory}, clear=True):
             root = Path(directory)
             sdk = root / "platform-tools"
             sdk.mkdir()

@@ -230,9 +230,10 @@ def _choose_saver(adb, payload):
 def handle(action, payload, adb, target=None):
     """Operate on one selected ADB transport. Cache keys come from the TV and active profile."""
     if action == 'screensaver':
-        if _open(adb, 'android.settings.DREAM_SETTINGS'):
+        user = _user(adb)
+        if _open(adb, 'android.settings.DREAM_SETTINGS', user=user):
             return {'ok': True, 'message': 'Screensaver settings are open on your TV.'}
-        if _open(adb, 'android.settings.DISPLAY_SETTINGS'):
+        if _open(adb, 'android.settings.DISPLAY_SETTINGS', user=user):
             return {'ok': True, 'message': 'Display settings are open. Look for Screensaver or Ambient mode.'}
         raise ValueError('On the TV, open Settings → Device Preferences or System → Ambient mode.')
     if action == 'saver-choice':
@@ -252,7 +253,7 @@ def handle(action, payload, adb, target=None):
                 raise ValueError('Android did not confirm this change. Use the TV screensaver settings.')
         return {'ok':True, 'enabled':desired, 'message':'Android screensaver setting saved.'}
     if action == 'launcher-settings':
-        if _picker(adb, _launcher(adb)):
+        if _picker(adb, _launcher(adb), _user(adb)):
             return {'ok':True, 'message':'On your TV, select Wallpaper in launcher settings.'}
         raise ValueError('Open the launcher settings from Home, then select Wallpaper.')
     if action == 'gallery':

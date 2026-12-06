@@ -1,5 +1,3 @@
-import base64
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from home_editor import HomeEditor, Overlay, MAX_CONFIG, parse_config
+from home_editor import BY_KEY, HomeEditor, Overlay, MAX_CONFIG, parse_config, validate
 
 PKG = "com.gathin.tvhome"
 OTHER = "local.home.alt"
@@ -91,6 +89,20 @@ class AndroidFiles:
         raise AssertionError("Unexpected command " + str(args))
 
 
+class SchemaTests(unittest.TestCase):
+    def test_dock_order_preserves_user_input_on_every_host(self):
+        chosen = ["org.example.second", "org.example.first"]
+        self.assertEqual(validate(BY_KEY["dock_apps"], chosen), chosen)
+        with self.assertRaises(ValueError):
+            validate(BY_KEY["dock_apps"], chosen + [chosen[0]])
+
+    def test_parses_and_preserves_existing_unknown_fields_on_every_host(self):
+        self.assertEqual(parse_config(b'{"module":{"enabled":false}}'), {"module": {"enabled": False}})
+        with self.assertRaises(ValueError):
+            parse_config(b'{"n":1e1000}')
+
+
+@unittest.skipUnless(os.name == "posix", "Android shell transaction fixture uses POSIX devices")
 class HomeEditorTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -112,7 +124,8 @@ class HomeEditorTests(unittest.TestCase):
         self.assertEqual(read["apps"], [{"package": "org.example.movie", "label": "org.example.movie"}])
         changes = {"rows_below_dock": 0, "show_greeting": False, "dock_apps": ["org.example.movie"]}
         saved = self.call("apply", revision=read["revision"], changes=changes)
-        self.assertEqual(save := json.loads(self.adb.config.read_bytes()), {**changes, "custom": {"nested":["hello"]}})
+        save = json.loads(self.adb.config.read_bytes())
+        self.assertEqual(save, {**changes, "custom": {"nested": ["hello"]}})
         self.assertEqual(saved["values"]["rows_below_dock"], save["rows_below_dock"])
         self.assertTrue(saved["canUndo"])
         self.assertEqual(1, len(self.adb.launches))

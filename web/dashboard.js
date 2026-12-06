@@ -79,6 +79,8 @@ function updateDraft(field, value) {
 
 function updateActions() {
   const count = Object.keys(draft).length;
+  byId("presets").inert = reading || writing;
+  byId("fields").inert = reading || writing;
   byId("changes").textContent = count ? count + (count === 1 ? " pending change" : " pending changes") : "No pending changes";
   byId("apply").disabled = !count || !connected() || writing || reading;
   byId("discard").disabled = !count || writing || reading;
@@ -102,7 +104,7 @@ function drawPreview() {
   byId("preview-greeting").textContent = greeting + (values.greeting_name ? ", " + values.greeting_name : "");
   byId("preview-greeting").hidden = values.show_greeting === false;
   byId("preview-date").textContent = now.toLocaleDateString(undefined, {weekday:"short",month:"short",day:"numeric"});
-  byId("preview-date").hidden = values.date_below_clock !== true;
+  byId("preview-date").parentElement.classList.toggle("stack-date", values.date_below_clock === true);
   const dock = byId("preview-dock");
   const row = byId("preview-row");
   const packages = Array.isArray(values.dock_apps) ? values.dock_apps : [];
@@ -162,7 +164,7 @@ function renderPackages(field, holder) {
     const line = element("li");
     line.draggable = true;
     const label = byPackage.get(pkg) || pkg;
-    const title = element("span", label);
+    const title = element("span", byPackage.get(pkg) || appNames[pkg] || label);
     title.title = pkg;
     line.append(title);
     for (const [symbol, description, offset] of [["↑", "Move up", -1], ["↓", "Move down", 1]]) {
@@ -460,8 +462,12 @@ function bindConnection(id, work) {
   };
 }
 bindConnection("connection-form", async values => {
-  if (Object.keys(draft).length && !window.confirm("Connecting will reload Home settings. Discard your pending edits?")) return;
+  if (Object.keys(draft).length && !window.confirm("Connecting will reload Home settings. Discard your pending edits?")) {
+    byId("connect-status").textContent = "";
+    return;
+  }
   await api("connect", {host:values.get("host").trim(), port:Number(values.get("port"))});
+  if (refreshTask) await refreshTask;
   await refreshDevice();
   if (connected()) {
     byId("connection-dialog").close();

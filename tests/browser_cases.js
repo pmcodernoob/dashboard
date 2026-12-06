@@ -47,7 +47,14 @@ async function openPage(path, selector) {
 async function checkHome() {
   await configure({});
   await openPage("/", "#tv-preview");
-  const input = await until("layout editor", () => element('[name="columns"]'));
+  await until("layout editor", () => element('[name="columns"]'));
+  const preset = element('[data-preset="compact"]');
+  check(preset, "Compact layout preset missing");
+  preset.click();
+  await until("preset staged", () => !element("#apply").disabled);
+  check((await writes()).length === 0, "Trying a preset changed the TV");
+  element("#discard").click();
+  const input = await until("restored layout", () => element('[name="columns"]'));
   const apply = element("#apply");
   check(apply.disabled, "Apply should be disabled until a field changes");
   const alternate = Number(input.value) === 4 ? 5 : 4;
@@ -95,6 +102,14 @@ async function checkHome() {
     check(link && new URL(link.href).pathname + new URL(link.href).hash === ending, "Incorrect link " + selector);
     link.click();
     await until("navigation " + ending, () => frame.contentWindow.location.pathname + frame.contentWindow.location.hash === ending);
+    if (ending.startsWith("/appearance.html")) {
+      const section = ending.split("#")[1];
+      const heading = await until("active appearance panel", () => {
+        const node = element("#" + section + " h1");
+        return isVisible(node) && node;
+      });
+      check(heading.textContent.trim().toLowerCase() === section, "Incorrect active appearance panel");
+    }
     if (ending === "/remote.html") {
       const select = await until("active remote", () => {
         const node = element('[data-key="ok"]');

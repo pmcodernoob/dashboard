@@ -102,6 +102,8 @@ def parse_config(raw):
         raise ValueError("Invalid JSON number")
     try:
         result = json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=bad_number)
+        # Reject overflowing numeric literals (such as 1e1000) before a rewrite.
+        json.dumps(result, allow_nan=False)
         if not isinstance(result, dict):
             raise ValueError("Not a JSON object")
         return result
@@ -161,7 +163,11 @@ class Overlay:
         return f"uri={self.uri}\nfolder={self.folder}\nuser={self.user}\n" + """
 tmp=$(mktemp -d /data/local/tmp/dashboard-home.XXXXXXXX) || exit 1
 locked=''
+armed=''
 cleanup() {
+  if [ -n "$armed" ]; then
+    if [ "$before" = absent ]; then remove >/dev/null 2>&1; else put "$tmp/previous" >/dev/null 2>&1; fi
+  fi
   [ -z "$locked" ] || rmdir "$locked" 2>/dev/null
   rm -rf "$tmp"
 }
@@ -217,11 +223,12 @@ locked="$lock"
 seen=$(snapshot)
 if [ "$seen" != "$before" ]; then echo changed; exit 0; fi
 if [ "$before" != absent ]; then cp "$tmp/current" "$tmp/previous" || exit 1; fi
+armed=1
 if [ "$after" = absent ]; then remove >"$tmp/write-log" 2>&1; else put "$stage" >"$tmp/write-log" 2>&1; fi
-if [ "$(snapshot)" = "$after" ]; then echo saved; exit 0; fi
-if [ "$(snapshot)" = "$before" ]; then echo refused; exit 0; fi
+if [ "$(snapshot)" = "$after" ]; then armed=; echo saved; exit 0; fi
+if [ "$(snapshot)" = "$before" ]; then armed=; echo refused; exit 0; fi
 if [ "$before" = absent ]; then remove >/dev/null 2>&1; else put "$tmp/previous" >/dev/null 2>&1; fi
-if [ "$(snapshot)" = "$before" ]; then echo restored; else echo repair; fi
+if [ "$(snapshot)" = "$before" ]; then armed=; echo restored; else echo repair; fi
 """
 
     def write(self, before, after):
@@ -308,7 +315,8 @@ class HomeEditor:
                         else:
                             merged[key] = validate(BY_KEY[key], value)
                     updated = raw
-                    if merged != cfg:
+                    # Python compares 0 equal to False. JSON keeps those types distinct.
+                    if json.dumps(merged, sort_keys=True) != json.dumps(cfg, sort_keys=True):
                         updated = json.dumps(merged, ensure_ascii=True, indent=2, allow_nan=False).encode() + b"\n"
                         if len(updated) > MAX_CONFIG:
                             raise ValueError("These changes exceed CleanYourTV’s 64 KB theme limit.")

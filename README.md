@@ -19,7 +19,7 @@ Edit your CleanYourTV Home screen from a laptop. Preview a layout, arrange the d
 
    On Windows or Linux, an easy way to make ADB available is to extract Google’s **platform-tools** folder alongside the Dashboard launcher. Dashboard also checks the system PATH and common Android SDK locations. [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools) · [Python](https://www.python.org/downloads/)
 3. In the browser, select **Connect TV** and enter the TV’s address. If it shows a six-digit wireless debugging code, enter the **pairing port** and code first. Then connect using the separate **connection port** shown on the TV. On a fixed-port setup, use the network debugging port your TV exposes. Approve the prompt on the TV.
-4. Open **Home layout**. Try changing the tiles per row. The preview changes immediately. **Apply to TV** saves the draft and brings up Home. Keep the launcher window open while you use Dashboard. Installed Home and wallpaper settings persist after it closes.
+4. Open **Home layout**. Try a layout preset or change the tiles per row. The preview changes immediately. **Apply to TV** saves the draft and brings up Home. Keep the launcher window open while you use Dashboard. Installed Home and wallpaper settings persist after it closes.
 
 ## What you can change
 
@@ -27,8 +27,8 @@ Edit your CleanYourTV Home screen from a laptop. Preview a layout, arrange the d
 | --- | --- |
 | **Home layout** | Tile columns, rows visible below the dock, background colour, cinematic layout, greeting, clock format, date placement and top menu. |
 | **Dock** | Edit the ordered list of pinned app packages and custom app names. Choose a dock row, glass background, focus treatment and app labels. |
-| **Wallpapers** | Import local images, browse thumbnails saved for the connected TV profile, and reuse a favourite. Adjust wallpaper dimming, rotation interval, shuffle order and captions in the Home editor. |
-| **Screensaver** | Inspect Android’s current screensaver selection. Toggle it where the TV exposes a writable setting, or open its native picker. Configure the separate CleanYourTV Home idle clock, its background and its delay in minutes. |
+| **Wallpapers** | Import local images, browse thumbnails saved for the connected TV profile, and reuse a favourite. Adjust dimming, rotation interval, shuffle order and captions on the Wallpapers page. |
+| **Screensaver** | View the current Android screensaver, choose an installed screensaver or return to the system default where the TV exposes those options. Toggle it or open the native picker. Configure the separate CleanYourTV Home idle clock, its background and its delay in minutes. |
 | **Remote** | Use arrows, keyboard, swipe navigation, volume, playback and installed streaming app shortcuts. Supported hosts and TV firmware can also use a mouse pointer. Give a phone remote access with a short-lived pairing code. |
 
 ### Save, undo and wallpaper selection
@@ -37,13 +37,13 @@ Home edits stay in the browser until you apply them. Dashboard reads the current
 
 Applying a theme reopens the launcher and can interrupt whatever is on screen. CleanYourTV can reapply its own theme-controlled preferences when the configuration changes. Existing on-TV overrides, including manually arranged apps, can affect the final layout.
 
-Imported images are added to the launcher’s wallpaper collection. The first time you use **Show on Home**, follow the on-TV prompt to select Dashboard’s named wallpaper. Subsequent choices reuse that slot. To return to a rotating theme, use the launcher’s wallpaper selection and the Home editor’s rotation controls.
+Imported images are added to the launcher’s wallpaper collection. The first time you use **Show on Home**, follow the on-TV prompt to select Dashboard’s named wallpaper. Subsequent choices reuse that slot. To return to a rotating theme, use the launcher’s wallpaper selection and the rotation controls on the Wallpapers page.
 
 The **Home idle clock** starts only while CleanYourTV Home is visible. System screensavers follow Android and the active app’s idle policy. TV screen-off and sleep timers are separate.
 
 ## Compatibility and privacy
 
-Dashboard is designed for Android TV installations running the [CleanYourTV launcher](https://github.com/Gathin23/cleanyourtv). It detects Home by component, including upstream builds with a custom application ID. Home editing needs a readable and writable theme configuration. Wallpaper uploads use the launcher’s theme provider on Android TV 10 or newer. The editor targets the settings supported by upstream 3.6. Older versions, vendor builds and customised launchers may implement fewer settings. See the [compatibility checks for this release](https://github.com/pmcodernoob/dashboard/releases/latest).
+Dashboard is designed for Android TV installations running the [CleanYourTV launcher](https://github.com/Gathin23/cleanyourtv). It detects Home by component, including upstream builds with a custom application ID. Home editing needs a readable and writable theme configuration. Wallpaper uploads use the launcher’s theme provider on Android TV 10 or newer, with a shared-storage fallback on older installations that permit it. The editor targets the settings supported by upstream 3.6. Older versions, vendor builds and customised launchers may implement fewer settings. See the [compatibility checks for this release](https://github.com/pmcodernoob/dashboard/releases/latest).
 
 The laptop serves the interface and holds the ADB connection. The board opens on loopback with a one-time owner link. Phone access is optional, uses local HTTP, and grants remote controls on the trusted network. Disable it to revoke phones paired to that launcher window. The host stores the paired TV address and its local wallpaper gallery. Android Platform-Tools manages normal ADB authorization. A small, buildable key helper can be copied to temporary storage on compatible TVs for faster input. Dashboard does not install a launcher on your TV.
 

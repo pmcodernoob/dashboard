@@ -55,6 +55,7 @@ function sync() {
       b.disabled = !available;
     });
   Object.keys(themeGroups).forEach((group) => {
+    el(group + "-warning").hidden = !Object.keys(draft[group]).length;
     el("save-" + group).disabled =
       !available || !Object.keys(draft[group]).length;
     el(group + "-theme")
@@ -268,6 +269,7 @@ function renderTheme(group) {
     label.textContent = f.label;
     if (isNumber) {
       input.type = "number";
+      input.required = true;
       input.step = 1;
       input.min = f.min;
       input.max = f.max;
@@ -329,10 +331,10 @@ async function start() {
   const response = await fetch("/api/state", { cache: "no-store" });
   state = await response.json();
   if (state.role !== "mac" || !state.tv?.connected) {
-    el("connection").textContent =
+    el("appearance-connection").textContent =
       state.role !== "mac"
         ? "Open Dashboard on the computer hosting this TV connection."
-        : "Open Home studio and connect your TV first.";
+        : "Open Home layout and connect your TV first.";
     el("component").textContent = "Waiting for a connected TV.";
     sync();
     return;
@@ -359,6 +361,6 @@ async function start() {
   sync();
 }
 start().catch(() => {
-  el("connection").textContent =
+  el("appearance-connection").textContent =
     "Could not reach Dashboard. Reopen it on your computer.";
 });

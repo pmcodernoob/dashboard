@@ -26,7 +26,8 @@ def test_download(archive):
         kit = sandbox / "Dashboard"
         system = platform.system()
         if system == "Windows":
-            command = ["cmd.exe", "/d", "/c", "Open Dashboard.cmd"]
+            # CALL keeps the quoted batch filename intact when /c receives extra options.
+            command = ["cmd.exe", "/d", "/c", "call", "Open Dashboard.cmd"]
         elif system == "Darwin":
             command = ["./Open Dashboard.command"]
         else:
